@@ -14102,11 +14102,6 @@ def predict():
             factors.append("لا توجد عوامل خطر بارزة")
 
         # أهمية الميزات
-        importances = sorted(
-            [{"name_ar": FEAT_NAMES_AR.get(k, k), "value": v} for k, v in _feat_imp.items()],
-            key=lambda x: x["value"], reverse=True
-        )[:8]
-
         pct = prob_yes * 100
         note = NOTES_AR["high"] if pct > 60 else NOTES_AR["mid"] if pct > 30 else NOTES_AR["low"]
 
@@ -14114,7 +14109,6 @@ def predict():
             "probability": prob_yes,
             "prediction": "Yes" if prob_yes > 0.5 else "No",
             "factors": factors,
-            "importances": importances,
             "note": note,
         })
 
@@ -14419,11 +14413,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>📊</span> أهمية العوامل التنبؤية (من النموذج المدرب)</div>
-      <div id="imp-bars"></div>
-    </div>
-
     <div class="disclaimer">
       <span class="icon">⚠️</span>
       <span>هذا التنبؤ مخصص لدعم القرار السريري والبحث العلمي فقط، ولا يُغني عن التشخيص الطبي المتخصص. يُرجى دائماً الرجوع إلى الطبيب المختص لاتخاذ القرار الطبي المناسب.</span>
@@ -14552,14 +14541,7 @@ function showResults(r){
   arc.setAttribute('stroke-dasharray',c.toFixed(2));
   arc.setAttribute('stroke-dashoffset',(c*(1-pct/100)).toFixed(2));
   document.getElementById('factors').innerHTML=(r.factors||[]).map(f=>`<li class="factor"><span class="fdot"></span>${f}</li>`).join('');
-  const imp=r.importances||[];
-  const maxImp=Math.max(...imp.map(x=>x.value),0.001);
-  document.getElementById('imp-bars').innerHTML=imp.map(x=>`
-    <div class="bar-row">
-      <span class="bar-lbl">${x.name_ar}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${Math.round((x.value/maxImp)*100)}%"></div></div>
-      <span class="bar-val">${(x.value*100).toFixed(1)}%</span>
-    </div>`).join('');
+
   stats.total++;if(isHigh)stats.high++;else stats.low++;stats.sum+=pct;
   document.getElementById('st-total').textContent=stats.total;
   document.getElementById('st-high').textContent=stats.high;
